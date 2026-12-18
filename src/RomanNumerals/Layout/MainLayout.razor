@@ -1,0 +1,49 @@
+@inherits LayoutComponentBase
+
+<div class="shell">
+    <header class="title">
+        <h1><a href="">Roman Numerals</a></h1>
+    </header>
+    <main>
+        @Body
+    </main>
+    <footer class="footer">
+        <div class="build">Made with love 💛 <a href="https://github.com/kreaton" target="_blank" rel="noopener">(c) 2026 Per Hejndorf, Kreaton</a> – @BuildInfo.Display · <a href="https://github.com/kreaton/RomanNumerals">GitHub</a> · <a class="coffee" href="https://www.buymeacoffee.com/phejndorf" target="_blank" rel="noopener"><img src="bmc-logo.svg" alt="" />Buy me a coffee</a></div>
+    </footer>
+</div>
+
+@* The chisel. Both filters roughen the letter edges a little, light the cut from the upper left (a negative
+   surfaceScale makes it a groove, not a ridge), drop the near wall's shadow into it and catch light on the far lip. *@
+<svg class="filters" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+        @foreach (var (id, colour, shade) in new[] { ("carved", "#bdb6aa", "#2c2620"), ("painted", "#d23a1e", "#3d0a04") })
+        {
+            <filter id="@id" x="-5%" y="-15%" width="110%" height="130%" color-interpolation-filters="sRGB">
+                <feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="3" seed="7" result="noise" />
+                <feDisplacementMap in="SourceAlpha" in2="noise" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="shape" />
+                <feGaussianBlur in="shape" stdDeviation="3.4" result="depth" />
+                <feDiffuseLighting in="depth" surfaceScale="-9" diffuseConstant="1.25" lighting-color="@colour" result="lit">
+                    <feDistantLight azimuth="235" elevation="48" />
+                </feDiffuseLighting>
+                <feComposite in="lit" in2="shape" operator="in" result="groove" />
+                <feOffset in="shape" dx="4" dy="5" result="shifted" />
+                <feGaussianBlur in="shifted" stdDeviation="2.2" result="soft" />
+                <feComposite in="shape" in2="soft" operator="out" result="wall" />
+                <feFlood flood-color="@shade" flood-opacity="0.85" />
+                <feComposite in2="wall" operator="in" result="shadow" />
+                <feOffset in="shape" dx="1.6" dy="2" result="lipShape" />
+                <feFlood flood-color="#ffffff" flood-opacity="0.9" />
+                <feComposite in2="lipShape" operator="in" result="lip" />
+                <feMerge>
+                    <feMergeNode in="lip" />
+                    <feMergeNode in="groove" />
+                    <feMergeNode in="shadow" />
+                </feMerge>
+            </filter>
+        }
+        <filter id="hewn" x="-3%" y="-3%" width="106%" height="106%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="4" seed="11" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="8" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+    </defs>
+</svg>

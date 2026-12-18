@@ -1,0 +1,146 @@
+@page "/"
+@inject IJSRuntime JS
+
+<PageTitle>Roman Numerals</PageTitle>
+
+<div class="ranges" role="group" aria-label="Number range">
+    @for (var i = 0; i < Trainer.Ranges.Count; i++)
+    {
+        var index = i;
+        <button type="button" aria-pressed="@(trainer.RangeIndex == index ? "true" : "false")"
+                @onclick="() => SelectAsync(index)">@Trainer.Ranges[index].Label</button>
+    }
+</div>
+
+<section class="slab @(trainer.Verdict == Verdict.Wrong ? (attempt % 2 == 0 ? "knock-a" : "knock-b") : null)">
+    <Inscription @key="trainer.Number" Number="trainer.Number" Painted="trainer.Verdict == Verdict.Solved" />
+
+    <form @onsubmit="SubmitAsync" novalidate>
+        <label for="answer">Which number is this?</label>
+        <div class="answer">
+            <input id="answer" @ref="input" type="text" inputmode="numeric" autocomplete="off" maxlength="4"
+                   readonly="@trainer.Finished" aria-describedby="message" enterkeyhint="go"
+                   @bind:get="answer" @bind:set="Type" @bind:event="oninput" />
+            @* Not letting the button take the focus keeps the phone's number pad open. *@
+            <button type="submit" class="primary" @onmousedown:preventDefault>@(trainer.Finished ? "Next" : "Check")</button>
+        </div>
+    </form>
+
+    <div id="message" class="message" role="status">
+        @switch (trainer.Verdict)
+        {
+            case Verdict.Solved or Verdict.Revealed:
+                <p class="parts">
+                    @foreach (var part in Roman.Parts(trainer.Number))
+                    {
+                        <span><b>@part.Letters</b> @part.Value</span>
+                    }
+                </p>
+                <p>@(trainer.Verdict == Verdict.Solved ? "Correct, it is" : "The answer is") <strong>@trainer.Number</strong>.</p>
+                break;
+            case Verdict.Wrong:
+                <p>Not @trainer.LastGuess@(Carved(trainer.LastGuess)). Try again.</p>
+                break;
+            default:
+                <p>@hint</p>
+                break;
+        }
+    </div>
+
+    @* Kept in place when hidden, so the slab doesn't change height. *@
+    <button type="button" class="plain" style="visibility:@(trainer.Finished ? "hidden" : "visible")"
+            @onmousedown:preventDefault @onclick="RevealAsync">Show the answer</button>
+</section>
+
+<dl class="tally">
+    <div><dt>Solved</dt><dd>@trainer.Solved</dd></div>
+    <div><dt>In a row</dt><dd>@trainer.Streak</dd></div>
+    <div><dt>Best</dt><dd>@trainer.Best[trainer.RangeIndex]</dd></div>
+</dl>
+
+<details class="key">
+    <summary>The seven letters</summary>
+    <ul>
+        @foreach (var (letter, value) in new[] { ("I", 1), ("V", 5), ("X", 10), ("L", 50), ("C", 100), ("D", 500), ("M", 1000) })
+        {
+            <li><b>@letter</b> @value</li>
+        }
+    </ul>
+    <p>Add the letters from left to right. A smaller letter in front of a larger one is taken away instead: <b>IV</b> is 4, <b>IX</b> 9, <b>XL</b> 40, <b>XC</b> 90, <b>CD</b> 400 and <b>CM</b> 900.</p>
+</details>
+
+@code {
+    private const string StorageKey = "romannumerals";
+
+    private readonly Trainer trainer = new();
+    private ElementReference input;
+    private string answer = "";
+    private string hint = "";
+    private int attempt;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Storage can be switched off in the browser; the trainer works without it.
+        try { trainer.Load(await JS.InvokeAsync<string?>("localStorage.getItem", StorageKey)); }
+        catch (JSException) { }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await FocusAsync();
+    }
+
+    private void Type(string? value) => answer = new string((value ?? "").Where(char.IsAsciiDigit).ToArray());
+
+    private static string Carved(int guess) =>
+        guess is >= 1 and <= Roman.Max ? $", that would be {Roman.Write(guess)}" : "";
+
+    private async Task SubmitAsync()
+    {
+        if (trainer.Finished)
+            Fresh(trainer.Next);
+        else if (int.TryParse(answer, out var guess))
+        {
+            attempt++;
+            trainer.Guess(guess);
+            if (trainer.Verdict == Verdict.Wrong)
+                answer = "";
+            else
+                await SaveAsync();
+        }
+        else
+            hint = "Type the number in ordinary digits first.";
+        await FocusAsync();
+    }
+
+    private async Task RevealAsync()
+    {
+        trainer.Reveal();
+        answer = trainer.Number.ToString();
+        await FocusAsync();
+    }
+
+    private async Task SelectAsync(int index)
+    {
+        if (index == trainer.RangeIndex)
+            return;
+        Fresh(() => trainer.Select(index));
+        await SaveAsync();
+        await FocusAsync();
+    }
+
+    private void Fresh(Action change)
+    {
+        change();
+        answer = hint = "";
+    }
+
+    private async Task FocusAsync() => await input.FocusAsync(preventScroll: true);
+
+    private async Task SaveAsync()
+    {
+        try { await JS.InvokeVoidAsync("localStorage.setItem", StorageKey, trainer.Save()); }
+        catch (JSException) { }
+    }
+}

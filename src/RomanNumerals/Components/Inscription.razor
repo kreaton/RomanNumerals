@@ -1,0 +1,46 @@
+@* The numeral, cut into the slab. Drawn as SVG text so the light and shadow of the cut scale with the letters;
+   the #carved and #painted filters are in MainLayout. Once solved, red paint is brushed into the letters,
+   as the Romans did with minium. *@
+
+<div class="inscription" role="img" aria-label="@("Roman numeral " + Roman.Write(Number))">
+    @foreach (var (cls, lines, minWidth) in new[] { ("wide", Roman.Lines(Number, 99), 800), ("narrow", Roman.Lines(Number, 7), 460) })
+    {
+        <div class="cut @cls" aria-hidden="true">
+            @Letters(lines, minWidth, "carved")
+            @if (Painted)
+            {
+                @Letters(lines, minWidth, "painted")
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private const int FontSize = 160, LineHeight = 160, Spacing = 8;
+
+    [Parameter, EditorRequired] public int Number { get; set; }
+    [Parameter] public bool Painted { get; set; }
+
+    // Advance widths of Cinzel at weight 600, in thousandths of the font size.
+    private static int Advance(char letter) => letter switch
+    {
+        'I' => 370, 'V' => 732, 'X' => 707, 'L' => 598, 'C' => 773, 'D' => 821, _ => 946,
+    };
+
+    private static int Width(string line) => line.Sum(c => Advance(c) * FontSize / 1000 + Spacing);
+
+    private static RenderFragment Letters(IReadOnlyList<string> lines, int minWidth, string cls)
+    {
+        var width = Math.Max(minWidth, lines.Max(Width) + 24);
+        var height = LineHeight * lines.Count;
+        return
+            @<svg class="@cls" viewBox="0 0 @width @height">
+                <g filter="url(#@cls)">
+                    @for (var i = 0; i < lines.Count; i++)
+                    {
+                        @((MarkupString)$"<text x=\"{(width + Spacing) / 2}\" y=\"{LineHeight * i + 136}\">{lines[i]}</text>")
+                    }
+                </g>
+            </svg>;
+    }
+}

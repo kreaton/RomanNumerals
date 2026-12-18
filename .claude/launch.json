@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "RomanNumerals",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "src/RomanNumerals", "--launch-profile", "http", "--no-launch-browser"],
+      "port": 5217
+    }
+  ]
+}

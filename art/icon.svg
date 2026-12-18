@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <filter id="stone" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="turbulence" baseFrequency="0.0022 0.0034" numOctaves="5" seed="12"/>
+      <feColorMatrix values="0 0 0 0 .40  0 0 0 0 .39  0 0 0 0 .39  -7 0 0 0 1.15"/>
+    </filter>
+    <filter id="cut" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="11" result="depth"/>
+      <feDiffuseLighting in="depth" surfaceScale="-26" diffuseConstant="1.25" lighting-color="#cf3519" result="lit">
+        <feDistantLight azimuth="235" elevation="50"/>
+      </feDiffuseLighting>
+      <feComposite in="lit" in2="SourceAlpha" operator="in" result="groove"/>
+      <feOffset in="SourceAlpha" dx="12" dy="15"/>
+      <feGaussianBlur stdDeviation="7" result="soft"/>
+      <feComposite in="SourceAlpha" in2="soft" operator="out" result="wall"/>
+      <feFlood flood-color="#3d0a04" flood-opacity=".8"/>
+      <feComposite in2="wall" operator="in" result="shadow"/>
+      <feOffset in="SourceAlpha" dx="6" dy="7" result="lipShape"/>
+      <feFlood flood-color="#fff"/>
+      <feComposite in2="lipShape" operator="in" result="lip"/>
+      <feMerge><feMergeNode in="lip"/><feMergeNode in="groove"/><feMergeNode in="shadow"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="#e2ded6"/>
+  <rect width="1024" height="1024" filter="url(#stone)" opacity=".75"/>
+  <path d="M76 948V76H948" fill="none" stroke="#7d7264" stroke-width="16"/>
+  <path d="M76 948H948V76" fill="none" stroke="#fff" stroke-width="16"/>
+  <!-- X and V are the outlines of those letters in Cinzel (weight 600) -->
+  <g filter="url(#cut)">
+    <path transform="translate(170 685) scale(.49 -.49)" d="M207 700 657 1H512L64 700ZM173 72Q164 58 168 44Q172 29 183 20Q195 10 208 10Q208 10 215 10Q221 10 221 10V0H-19V10H-5Q27 10 53 28Q79 46 96 69ZM302 365 342 326 126 1H48ZM467 72 613 68Q629 45 656 28Q683 10 714 10H728V0H420V10Q420 10 426 10Q432 10 432 10Q453 10 466 30Q480 50 467 72ZM300 700V690Q300 690 294 690Q288 690 288 690Q275 690 263 680Q252 671 248 656Q245 642 253 628L108 631Q92 654 66 672Q39 690 7 690H-7V700ZM633 700 393 345 355 386 555 700ZM701 700V690H687Q656 690 629 672Q603 654 586 631L509 628Q518 642 514 656Q510 671 499 680Q488 690 474 690Q474 690 468 690Q462 690 462 690L462 700Z"/>
+    <path transform="translate(502 685) scale(.49 -.49)" d="M368 -18 44 694H191L415 142ZM368 -18 362 87 620 697H689L422 104Q420 100 413 85Q406 69 398 49Q390 29 384 11Q378 -8 377 -18ZM591 628Q603 658 588 674Q573 690 553 690H544V700H754V690Q754 690 750 690Q745 690 745 690Q723 690 698 676Q673 661 657 627ZM219 628 74 627Q58 661 34 676Q9 690 -14 690Q-14 690 -18 690Q-22 690 -22 690V700H265V690H256Q237 690 223 674Q208 658 219 628Z"/>
+  </g>
+</svg>
