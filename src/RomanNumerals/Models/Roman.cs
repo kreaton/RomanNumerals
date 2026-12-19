@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace RomanNumerals.Models;
 
@@ -6,7 +7,7 @@ namespace RomanNumerals.Models;
 public readonly record struct RomanPart(string Letters, int Value);
 
 /// <summary>Writes numbers from 1 to 3999 as standard (subtractive) Roman numerals.</summary>
-public static class Roman
+public static partial class Roman
 {
     public const int Max = 3999;
 
@@ -26,6 +27,32 @@ public static class Roman
             for (; number >= value; number -= value)
                 text.Append(letters);
         return text.ToString();
+    }
+
+    /// <summary>What was typed, with everything but digits left out.</summary>
+    public static string Digits(string? typed) => string.Concat((typed ?? "").Where(char.IsAsciiDigit));
+
+    /// <summary>What was typed, in capitals and with everything but the seven letters left out.</summary>
+    public static string Letters(string? typed) => string.Concat((typed ?? "").ToUpperInvariant().Where("IVXLCDM".Contains));
+
+    // Also takes the additive forms of old stones and clock faces: IIII, VIIII, XXXX.
+    [GeneratedRegex("^M{0,3}(CM|CD|D?C{0,4})(XC|XL|L?X{0,4})(IX|IV|V?I{0,4})$", RegexOptions.CultureInvariant)]
+    private static partial Regex WellFormed();
+
+    /// <summary>Reads a numeral in capitals. IIII is read as 4, but IC or VX is refused.</summary>
+    public static bool TryRead(string text, out int number)
+    {
+        number = 0;
+        if (text.Length == 0 || !WellFormed().IsMatch(text))
+            return false;
+        for (var at = 0; at < text.Length;)
+        {
+            // The pairs (CM, XC, IV ...) stand before their first letter in the list, so they are found first.
+            var (value, letters) = Symbols.First(s => string.CompareOrdinal(text, at, s.Letters, 0, s.Letters.Length) == 0);
+            number += value;
+            at += letters.Length;
+        }
+        return true;
     }
 
     /// <summary>1984 becomes M 1000, CM 900, LXXX 80, IV 4. Places holding a zero are left out.</summary>

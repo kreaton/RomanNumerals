@@ -1,62 +1,77 @@
 @page "/"
 @inject IJSRuntime JS
 
-<PageTitle>Roman Numerals</PageTitle>
+<PageTitle>Numeri Romani</PageTitle>
 
-<div class="ranges" role="group" aria-label="Number range">
-    @for (var i = 0; i < Trainer.Ranges.Count; i++)
-    {
-        var index = i;
-        <button type="button" aria-pressed="@(trainer.RangeIndex == index ? "true" : "false")"
-                @onclick="() => SelectAsync(index)">@Trainer.Ranges[index].Label</button>
-    }
-</div>
-
-<section class="slab @(trainer.Verdict == Verdict.Wrong ? (attempt % 2 == 0 ? "knock-a" : "knock-b") : null)">
-    <Inscription @key="trainer.Number" Number="trainer.Number" Painted="trainer.Verdict == Verdict.Solved" />
-
-    <form @onsubmit="SubmitAsync" novalidate>
-        <label for="answer">Which number is this?</label>
-        <div class="answer">
-            <input id="answer" @ref="input" type="text" inputmode="numeric" autocomplete="off" maxlength="4"
-                   readonly="@trainer.Finished" aria-describedby="message" enterkeyhint="go"
-                   @bind:get="answer" @bind:set="Type" @bind:event="oninput" />
-            @* Not letting the button take the focus keeps the phone's number pad open. *@
-            <button type="submit" class="primary" @onmousedown:preventDefault>@(trainer.Finished ? "Next" : "Check")</button>
-        </div>
-    </form>
-
-    <div id="message" class="message" role="status">
-        @switch (trainer.Verdict)
+@* The app speaks Latin; only the explanation at the bottom is in English. *@
+<div lang="la" translate="no">
+    <div class="ranges modes" role="group" aria-label="Exercitatio">
+        @foreach (var (mode, name, example) in new[] { (Mode.Read, "Lege", "XIV → 14"), (Mode.Write, "Scribe", "14 → XIV") })
         {
-            case Verdict.Solved or Verdict.Revealed:
-                <p class="parts">
-                    @foreach (var part in Roman.Parts(trainer.Number))
-                    {
-                        <span><b>@part.Letters</b> @part.Value</span>
-                    }
-                </p>
-                <p>@(trainer.Verdict == Verdict.Solved ? "Correct, it is" : "The answer is") <strong>@trainer.Number</strong>.</p>
-                break;
-            case Verdict.Wrong:
-                <p>Not @trainer.LastGuess@(Carved(trainer.LastGuess)). Try again.</p>
-                break;
-            default:
-                <p>@hint</p>
-                break;
+            <button type="button" aria-pressed="@(trainer.Mode == mode ? "true" : "false")"
+                    @onclick="() => SelectAsync(mode)">@name <small>@example</small></button>
         }
     </div>
 
-    @* Kept in place when hidden, so the slab doesn't change height. *@
-    <button type="button" class="plain" style="visibility:@(trainer.Finished ? "hidden" : "visible")"
-            @onmousedown:preventDefault @onclick="RevealAsync">Show the answer</button>
-</section>
+    <div class="ranges" role="group" aria-label="Ordo numerorum">
+        @for (var i = 0; i < Trainer.Ranges.Count; i++)
+        {
+            var index = i;
+            <button type="button" aria-pressed="@(trainer.RangeIndex == index ? "true" : "false")"
+                    @onclick="() => SelectAsync(index)">@Trainer.Ranges[index].Label</button>
+        }
+    </div>
 
-<dl class="tally">
-    <div><dt>Solved</dt><dd>@trainer.Solved</dd></div>
-    <div><dt>In a row</dt><dd>@trainer.Streak</dd></div>
-    <div><dt>Best</dt><dd>@trainer.Best[trainer.RangeIndex]</dd></div>
-</dl>
+    <section class="slab @(trainer.Verdict == Verdict.Wrong ? (attempt % 2 == 0 ? "knock-a" : "knock-b") : null)">
+        <Inscription @key="(trainer.Mode, trainer.Number)" Number="trainer.Number" Digits="Writing" Painted="trainer.Verdict == Verdict.Solved" />
+
+        <form class="@(Writing ? "writing" : null)" @onsubmit="SubmitAsync" novalidate>
+            <label for="answer">@(Writing ? "Quomodo Romani scribunt?" : "Quis hic numerus est?")</label>
+            <div class="answer">
+                @* A new field for each mode, or a phone keeps the keyboard of the old one. *@
+                <input id="answer" @key="trainer.Mode" @ref="input" type="text" inputmode="@(Writing ? "text" : "numeric")"
+                       autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"
+                       maxlength="@(Writing ? 15 : 4)" readonly="@trainer.Finished" aria-describedby="message" enterkeyhint="go"
+                       @bind:get="answer" @bind:set="Type" @bind:event="oninput" />
+                @* Not letting the button take the focus keeps the phone's keyboard open. *@
+                <button type="submit" class="primary" @onmousedown:preventDefault>@(trainer.Finished ? "Perge" : "Proba")</button>
+            </div>
+        </form>
+
+        <div id="message" class="message" role="status">
+            @switch (trainer.Verdict)
+            {
+                case Verdict.Solved or Verdict.Revealed:
+                    <p class="parts">
+                        @foreach (var part in Roman.Parts(trainer.Number))
+                        {
+                            <span><b>@part.Letters</b> @part.Value</span>
+                        }
+                    </p>
+                    <p>@(trainer.Verdict == Verdict.Solved ? "Recte! Numerus est" : "Numerus est") <strong>@(Writing ? Roman.Write(trainer.Number) : trainer.Number)</strong>.</p>
+                    break;
+                case Verdict.Wrong when hint == "":
+                    <p>@wrong Iterum tempta.</p>
+                    break;
+                default:
+                    <p>@hint</p>
+                    break;
+            }
+        </div>
+
+        @* Kept in place when hidden, so the slab doesn't change height. *@
+        <button type="button" class="plain" style="visibility:@(trainer.Finished ? "hidden" : "visible")"
+                @onmousedown:preventDefault @onclick="RevealAsync">Responsum ostende</button>
+    </section>
+
+    <dl class="tally">
+        <div><dt>Soluti</dt><dd>@trainer.Solved</dd></div>
+        <div><dt>Series</dt><dd>@trainer.Streak</dd></div>
+        <div><dt>Series optima</dt><dd>@trainer.Best</dd></div>
+    </dl>
+
+    <Lookup />
+</div>
 
 <details class="key">
     <summary>The seven letters</summary>
@@ -76,7 +91,11 @@
     private ElementReference input;
     private string answer = "";
     private string hint = "";
+    private string wrong = "";
     private int attempt;
+    private bool focusNext;
+
+    private bool Writing => trainer.Mode == Mode.Write;
 
     protected override async Task OnInitializedAsync()
     {
@@ -87,38 +106,68 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender)
+        // After a change of mode the field is a new one, which exists only once it is rendered.
+        if (firstRender || focusNext)
+        {
+            focusNext = false;
             await FocusAsync();
+        }
     }
 
-    private void Type(string? value) => answer = new string((value ?? "").Where(char.IsAsciiDigit).ToArray());
-
-    private static string Carved(int guess) =>
-        guess is >= 1 and <= Roman.Max ? $", that would be {Roman.Write(guess)}" : "";
+    private void Type(string? value) => answer = Writing ? Roman.Letters(value) : Roman.Digits(value);
 
     private async Task SubmitAsync()
     {
         if (trainer.Finished)
             Fresh(trainer.Next);
-        else if (int.TryParse(answer, out var guess))
-        {
-            attempt++;
-            trainer.Guess(guess);
-            if (trainer.Verdict == Verdict.Wrong)
-                answer = "";
-            else
-                await SaveAsync();
-        }
+        else if (answer == "")
+            hint = "Primum numerum scribe.";
+        else if (Writing)
+            await GuessNumeralAsync();
         else
-            hint = "Type the number in ordinary digits first.";
+        {
+            var guess = int.Parse(answer);
+            await GuessAsync(guess, guess is >= 1 and <= Roman.Max ? $"Non est {guess} ({Roman.Write(guess)})." : $"Non est {guess}.");
+        }
         await FocusAsync();
+    }
+
+    private async Task GuessNumeralAsync()
+    {
+        if (!Roman.TryRead(answer, out var guess))
+            await GuessAsync(0, $"{answer} non est numerus Romanus.");
+        else if (guess == trainer.Number && answer != Roman.Write(guess))
+            hint = "Forma antiqua est. Scribe formam usitatam."; // IIII for IV: right in its way, so not a miss
+        else
+            await GuessAsync(guess, $"Non est {answer} ({guess}).");
+    }
+
+    private async Task GuessAsync(int guess, string ifWrong)
+    {
+        attempt++;
+        hint = "";
+        wrong = ifWrong;
+        trainer.Guess(guess);
+        if (trainer.Verdict == Verdict.Wrong)
+            answer = "";
+        else
+            await SaveAsync();
     }
 
     private async Task RevealAsync()
     {
         trainer.Reveal();
-        answer = trainer.Number.ToString();
+        answer = Writing ? Roman.Write(trainer.Number) : trainer.Number.ToString();
         await FocusAsync();
+    }
+
+    private async Task SelectAsync(Mode mode)
+    {
+        if (mode == trainer.Mode)
+            return;
+        Fresh(() => trainer.Select(mode));
+        focusNext = true;
+        await SaveAsync();
     }
 
     private async Task SelectAsync(int index)

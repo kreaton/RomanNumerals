@@ -1,0 +1,42 @@
+@* Looks a number up both ways: typing in either field fills in the other. *@
+
+<section class="lookup" aria-labelledby="lookup-title">
+    <h2 id="lookup-title">Converte numerum</h2>
+    <div class="pair">
+        <div>
+            <label for="digits">Arabice</label>
+            <input id="digits" type="text" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="14"
+                   aria-describedby="lookup-note" @bind:get="digits" @bind:set="FromDigits" @bind:event="oninput" />
+        </div>
+        <span aria-hidden="true">⇄</span>
+        <div class="roman">
+            <label for="numeral">Romane</label>
+            <input id="numeral" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"
+                   maxlength="15" placeholder="XIV"
+                   aria-describedby="lookup-note" @bind:get="numeral" @bind:set="FromNumeral" @bind:event="oninput" />
+        </div>
+    </div>
+    <p id="lookup-note" role="status">@note</p>
+</section>
+
+@code {
+    private string digits = "", numeral = "", note = "";
+
+    private void FromDigits(string? value)
+    {
+        digits = Roman.Digits(value);
+        var known = int.TryParse(digits, out var number) && number is >= 1 and <= Roman.Max;
+        numeral = known ? Roman.Write(number) : "";
+        note = known || digits == "" ? "" : $"Scribe numerum ab 1 ad {Roman.Max}.";
+    }
+
+    private void FromNumeral(string? value)
+    {
+        numeral = Roman.Letters(value);
+        var known = Roman.TryRead(numeral, out var number);
+        digits = known ? number.ToString() : "";
+        note = known
+            ? Roman.Write(number) is var usual && usual != numeral ? $"Forma usitata: {usual}" : ""
+            : numeral == "" ? "" : $"{numeral} non est numerus Romanus.";
+    }
+}

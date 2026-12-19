@@ -1,7 +1,7 @@
 {
   "name": "Roman Numerals",
   "short_name": "Numerals",
-  "description": "Read the numeral carved in marble and type the number.",
+  "description": "Read and write Roman numerals carved in marble, and look them up both ways.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

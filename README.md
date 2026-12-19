@@ -10,7 +10,7 @@
 
 ![Roman Numerals: a numeral carved in a marble slab, with a field for the answer](images/banner.png)
 
-**Read the Roman numeral carved in marble and type the number.**
+**Read and write Roman numerals carved in marble, and look them up both ways.**
 
 ▶️ **Try it:** <https://kreaton.github.io/RomanNumerals/>
 
@@ -18,10 +18,13 @@ It is a Blazor WebAssembly app (.NET 10) that runs entirely in the browser, with
 
 ## What's in it
 
-- Three ranges: **1–99**, **100–999** and **1000–2100**. A random number from the range is carved into the slab, and you write it in ordinary digits.
+- Two exercises. **Lege** (read): a numeral is carved into the slab, and you write it in ordinary digits. **Scribe** (write): the digits are carved, and you write the numeral.
+- Four ranges: **1–99**, **100–999**, **1000–1899** and **1900–2100**.
+- **Converte numerum**: a lookup both ways, from 1 to 3999. Type in either field and the other fills in. It also reads old forms such as IIII, and shows the usual one.
+- The app itself speaks Latin. Only the explanation at the bottom is in English.
 - A right answer is painted with red, as the Romans did with the letters of their inscriptions, and taken apart: `MCMLXXXIV` is M 1000, CM 900, LXXX 80, IV 4.
-- A wrong answer shows what you typed as a numeral, so you can compare the two and try again. You can also ask for the answer.
-- Solved numerals, answers in a row (first try only) and your best streak in each range.
+- A wrong answer shows what you typed in the other notation, so you can compare the two and try again. You can also ask for the answer.
+- Solved numerals, answers in a row (first try only) and your best streak in each exercise and range.
 - **The seven letters**: the values and the subtraction rule, when you need them.
 - `Enter` checks the answer and goes on to the next numeral.
 
@@ -34,8 +37,8 @@ It is a Blazor WebAssembly app (.NET 10) that runs entirely in the browser, with
 ```
 RomanNumerals.slnx
 src/RomanNumerals/
-  Models/            Writing numerals, and the exercise with its ranges and streaks (plain C#, no Blazor)
-  Components/        The carved inscription
+  Models/            Writing and reading numerals, and the exercise with its ranges and streaks (plain C#, no Blazor)
+  Components/        The carved inscription, and the lookup
   Layout/            Page frame, and the SVG filters that carve and paint the letters
   Pages/             The trainer
   BuildInfo.cs       Version, build time and commit shown in the footer
@@ -73,7 +76,7 @@ Stop the app before building it again. A running dev server keeps the list of fi
 dotnet run --project tests/RomanNumerals.Tests
 ```
 
-The test runner reads every numeral from 1 to 3999 back with an independent rule, and checks the ranges, the streak and what is saved in the browser. The exit code is the number of failed checks.
+The test runner reads every numeral from 1 to 3999 back with an independent rule and with the app's own, and checks the ranges, the streak and what is saved in the browser. The exit code is the number of failed checks.
 
 ## Publishing
 
