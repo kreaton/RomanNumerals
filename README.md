@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/kreaton/RomanNumerals?style=flat&logo=github&color=yellow)](https://github.com/kreaton/RomanNumerals/stargazers)
 
-⭐ If Roman Numerals helps you read the year on an old building, [star it on GitHub](https://github.com/kreaton/RomanNumerals). It's free, made by one developer, and stars are how other people find it.
+⭐ If Roman Numerals helps you read the year on an old building, [star it on GitHub](https://github.com/kreaton/RomanNumerals). It's free, made by one developer, and stars are how other people find it. I'd also be grateful if you [buy me a coffee ☕](https://www.buymeacoffee.com/phejndorf) to show your appreciation.
 
 ![Roman Numerals: a numeral carved in a marble slab, with a field for the answer](images/banner.png)
 
